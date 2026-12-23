@@ -1,16 +1,20 @@
 # PulseIR
 
-Minimal browser-based `.ir` file inspector, waveform viewer, and editor for Flipper Zero and Bruce firmware.
+Browser-based `.ir` infrared signal inspector, cleaner, and converter. No install, no backend — all files stay locally in your browser.
 
-No backend, no install — runs fully in the browser and works straight from GitHub Pages.
+**Live app:** https://intramov.github.io/pulseir/
 
 ## Features
-- Load and merge one or multiple `.ir` files (parsed and raw).
-- Interactive waveform viewer with zoom, pan, and exact `µs` / period (`L + H`) hover readout.
-- Clean up noisy raw captures: strip short marks under a threshold and trim leading/trailing idle gaps.
-- Auto-detect compressed pulse-distance protocols (`NEC`, `NECext`, `Samsung32`) and convert `raw` → `parsed`.
-- Rename, reorder, copy, edit fields, and export a clean `.ir` file.
-- Interface in English, Russian, and Ukrainian (`EN` / `RU` / `UK`).
 
-## Run locally
-Open `index.html` in any modern browser.
+- **Waveform viewer** — zoomable HiDPI oscilloscope with exact mark/space microsecond hover readout.
+- **One-click Auto-clean** — strips short glitches, trims idle edges, and normalizes jittery timings by clustering marks and spaces to their median.
+- **Clean all** — batch-cleans every raw button in an `.ir` file at once.
+- **Keep 1 frame** — cuts repeated command captures down to a single clean frame.
+- **Combine to macro** — merges multiple raw buttons into one sequence with a 150 ms gap.
+- **Format converters** — import/export **Pronto Hex**, copy **ESPHome YAML** (`remote_transmitter`), **Arduino C++** (`uint16_t raw[]`), and **BroadLink Base64**.
+- **Multi-file merge & edit** — drag and drop multiple `.ir` files, rename/reorder buttons, and export a clean `.ir`.
+- **10 languages** — English, Deutsch, Polski, Español, Français, Português, Italiano, Русский, Українська, 中文 (with a built-in `?` quick guide).
+
+## License
+
+MIT
