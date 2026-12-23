@@ -265,7 +265,7 @@
       searchPlaceholder: "Filtruj sygnały",
       newSignal: "Nowy sygnał",
       clearAll: "Wyczyść",
-      dropTitle: "Upuść pliki .ir w formacie .ir",
+      dropTitle: "Upuść pliki .ir",
       dropDesc: "Sprawdź czasy impulsów, wyczyść szum z nagrań raw, połącz piloty i wyeksportuj czysty plik .ir. Wszystko działa lokalnie w przeglądarce.",
       chooseFiles: "Wybierz pliki .ir",
       copy: "Kopiuj",
@@ -317,7 +317,7 @@
       searchPlaceholder: "Filtrar señales",
       newSignal: "Nueva señal",
       clearAll: "Limpiar",
-      dropTitle: "Suelta archivos .ir en formato .ir",
+      dropTitle: "Suelta archivos .ir",
       dropDesc: "Inspecciona tiempos de pulso, limpia capturas raw con ruido, combina mandos y exporta un .ir limpio. Todo se procesa en tu navegador.",
       chooseFiles: "Elegir archivos .ir",
       copy: "Copiar",
@@ -369,7 +369,7 @@
       searchPlaceholder: "Filtrer les signaux",
       newSignal: "Nouveau signal",
       clearAll: "Effacer",
-      dropTitle: "Déposez des fichiers .ir .ir",
+      dropTitle: "Déposez des fichiers .ir",
       dropDesc: "Inspectez les durées d'impulsion, nettoyez les captures raw bruitées, fusionnez des télécommandes et exportez un fichier .ir propre. Tout reste dans le navigateur.",
       chooseFiles: "Choisir des .ir",
       copy: "Copier",
@@ -421,7 +421,7 @@
       searchPlaceholder: "Filtrar sinais",
       newSignal: "Novo sinal",
       clearAll: "Limpar",
-      dropTitle: "Solte arquivos .ir do .ir",
+      dropTitle: "Solte arquivos .ir",
       dropDesc: "Inspecione tempos de pulso, limpe capturas raw com ruído, una controles e exporte um .ir limpo. Tudo roda no seu navegador.",
       chooseFiles: "Escolher arquivos .ir",
       copy: "Copiar",
@@ -473,7 +473,7 @@
       searchPlaceholder: "Filtra segnali",
       newSignal: "Nuovo segnale",
       clearAll: "Svuota",
-      dropTitle: "Trascina file .ir in .ir",
+      dropTitle: "Trascina file .ir",
       dropDesc: "Analizza la durata degli impulsi, pulisci le catture raw rumorose, unisci telecomandi ed esporta un .ir pulito. Tutto resta nel browser.",
       chooseFiles: "Scegli file .ir",
       copy: "Copia",
@@ -741,7 +741,7 @@ data: 65 4200 4510 4490 520 1720 510 1730 530 1710 515 605 520 600 525 595 510 6
       pushByte(a0, 1690, 560, 560);
       pushByte(a1, 1690, 560, 560);
       pushByte(c0, 1690, 560, 560);
-      pushByte(c0 ^ 0xff, 1690, 560, 560);
+      pushByte(proto === "NECEXT" ? c1 : (c0 ^ 0xff), 1690, 560, 560);
       out.push(560);
       return out;
     }
@@ -754,7 +754,7 @@ data: 65 4200 4510 4490 520 1720 510 1730 530 1710 515 605 520 600 525 595 510 6
       out.push(560);
       return out;
     }
-    return [900, 900, 900, 900, 900];
+    return [];
   }
 
   function detectProtocolFromRaw(data) {
@@ -1153,13 +1153,7 @@ data: 65 4200 4510 4490 520 1720 510 1730 530 1710 515 605 520 600 525 595 510 6
   $("langSelect").addEventListener("change", (e) => {
     lang = e.target.value;
     localStorage.setItem("pulseir_lang", lang);
-    el.btnHelp.addEventListener("click", () => el.helpModal.classList.remove("hidden"));
-  el.btnCloseHelp.addEventListener("click", () => el.helpModal.classList.add("hidden"));
-  el.helpModal.addEventListener("click", (e) => {
-    if (e.target === el.helpModal) el.helpModal.classList.add("hidden");
-  });
-
-  applyI18n();
+    applyI18n();
   });
 
   el.fileInput.addEventListener("change", (e) => {
@@ -1467,7 +1461,9 @@ data: 65 4200 4510 4490 520 1720 510 1730 530 1710 515 605 520 600 525 595 510 6
     const len = body.length;
     const packet = [0x26, 0x00, len & 0xff, (len >> 8) & 0xff, ...body, 0x0d, 0x05];
     while (packet.length % 16 !== 0) packet.push(0x00);
-    return btoa(String.fromCharCode(...packet));
+    let binary = "";
+    for (let i = 0; i < packet.length; i++) binary += String.fromCharCode(packet[i]);
+    return btoa(binary);
   }
 
   el.btnCopyEsphome.addEventListener("click", async () => {
