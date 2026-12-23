@@ -1,0 +1,278 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PulseIR — .ir Signal Inspector &amp; Editor</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <svg class="brand-mark" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
+          <path d="M2 16h3V8h4v8h3V5h4v11h2v-5h4" />
+        </svg>
+        <span class="brand-name">PulseIR</span>
+        <span class="brand-sub" data-i18n="subtitle">.ir signal inspector</span>
+      </div>
+
+      <div class="topbar-actions">
+        <div class="lang-select-wrap" title="Language">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10" />
+            <line x1="2" y1="12" x2="22" y2="12" />
+            <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+          </svg>
+          <select id="langSelect" class="lang-select" aria-label="Language">
+            <option value="en">English</option>
+            <option value="de">Deutsch</option>
+            <option value="pl">Polski</option>
+            <option value="es">Español</option>
+            <option value="fr">Français</option>
+            <option value="pt">Português</option>
+            <option value="it">Italiano</option>
+            <option value="ru">Русский</option>
+            <option value="uk">Українська</option>
+            <option value="zh">中文</option>
+          </select>
+        </div>
+
+        <button type="button" class="btn btn-quiet" id="btnHelp" aria-label="Help" title="Help">?</button>
+        <button type="button" class="btn btn-quiet" id="btnSample" data-i18n="loadSample">Load sample</button>
+        <label class="btn btn-quiet" for="fileInput" data-i18n="openFiles">Open .ir</label>
+        <input id="fileInput" type="file" accept=".ir,text/plain" multiple hidden />
+        <button type="button" class="btn btn-primary" id="btnExport" disabled>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="7 10 12 15 17 10" />
+            <line x1="12" y1="15" x2="12" y2="3" />
+          </svg>
+          <span data-i18n="exportFile">Export .ir</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <aside class="sidebar">
+        <div class="sidebar-head">
+          <span class="section-label" data-i18n="signalsLabel">Signals</span>
+          <span class="mono muted count-meta" id="signalCount">0</span>
+        </div>
+
+        <div class="sidebar-search">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8" />
+            <line x1="21" y1="21" x2="16.65" y2="16.65" />
+          </svg>
+          <input id="searchInput" type="text" data-i18n-placeholder="searchPlaceholder" placeholder="Filter signals" />
+        </div>
+
+        <div class="signal-list" id="signalList" role="listbox" aria-label="Signals"></div>
+
+        <div class="sidebar-foot">
+          <button type="button" class="btn btn-quiet btn-sm" id="btnAddRaw">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="12" y1="5" x2="12" y2="19" />
+              <line x1="5" y1="12" x2="19" y2="12" />
+            </svg>
+            <span data-i18n="newSignal">New signal</span>
+          </button>
+          <button type="button" class="btn btn-quiet btn-sm" id="btnClearAll" disabled>
+            <span data-i18n="clearAll">Clear</span>
+          </button>
+        </div>
+      </aside>
+
+      <main class="main">
+        <section class="drop-state" id="dropState">
+          <div class="drop-card" id="dropZone">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="17 8 12 3 7 8" />
+              <line x1="12" y1="3" x2="12" y2="15" />
+            </svg>
+            <h1 class="drop-title" data-i18n="dropTitle">Drop .ir signal files</h1>
+            <p class="drop-desc" data-i18n="dropDesc">Inspect pulse timings, clean up noisy raw captures, merge remotes, and export a clean .ir file. Everything stays in your browser.</p>
+            <div class="drop-actions">
+              <label class="btn btn-primary" for="fileInput" data-i18n="chooseFiles">Choose .ir files</label>
+              <button type="button" class="btn btn-quiet" id="btnSampleEmpty" data-i18n="loadSample">Load sample</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="inspector hidden" id="inspector">
+          <div class="inspector-head">
+            <div class="title-group">
+              <input id="sigNameInput" class="name-input" type="text" aria-label="Signal name" />
+              <div class="meta-row">
+                <span class="type-dot" id="sigDot"></span>
+                <span class="mono" id="sigProtoMeta">RAW</span>
+                <span class="muted">·</span>
+                <span class="mono muted" id="sigDetailMeta">0 intervals</span>
+              </div>
+            </div>
+            <div class="head-actions">
+              <button type="button" class="btn btn-quiet btn-sm" id="btnMoveUp" title="Move up" aria-label="Move up">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15" /></svg>
+              </button>
+              <button type="button" class="btn btn-quiet btn-sm" id="btnMoveDown" title="Move down" aria-label="Move down">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9" /></svg>
+              </button>
+              <button type="button" class="btn btn-quiet btn-sm" id="btnCopySig">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" /><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" /></svg>
+                <span data-i18n="copy">Copy</span>
+              </button>
+              <button type="button" class="btn btn-quiet btn-sm btn-danger" id="btnDeleteSig">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6" /><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" /><path d="M10 11v6M14 11v6" /></svg>
+                <span data-i18n="delete">Delete</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="stat-row">
+            <div class="stat-card">
+              <div class="stat-label" data-i18n="statDuration">Frame length</div>
+              <div class="stat-value mono" id="statDuration">0 ms</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label" data-i18n="statPulses">Intervals</div>
+              <div class="stat-value mono" id="statPulses">0</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label" data-i18n="statCarrier">Carrier</div>
+              <div class="stat-value mono" id="statCarrier">38 kHz</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label" data-i18n="statDetected">Detected</div>
+              <div class="stat-value mono" id="statDetected">—</div>
+            </div>
+          </div>
+
+          <div class="panel wave-panel">
+            <div class="panel-head">
+              <div class="panel-title" data-i18n="waveformTitle">Waveform</div>
+              <div class="wave-controls">
+                <span class="mono muted hover-readout" id="hoverReadout">—</span>
+                <div class="zoom-group">
+                  <button type="button" class="btn btn-quiet btn-xs" id="btnZoomOut" aria-label="Zoom out">-</button>
+                  <button type="button" class="btn btn-quiet btn-xs" id="btnZoomFit" data-i18n="fit">Fit</button>
+                  <button type="button" class="btn btn-quiet btn-xs" id="btnZoomIn" aria-label="Zoom in">+</button>
+                </div>
+              </div>
+            </div>
+            <div class="wave-wrap" id="waveWrap">
+              <canvas id="waveCanvas"></canvas>
+            </div>
+            <div class="wave-foot">
+              <div class="legend">
+                <span class="legend-item"><span class="legend-swatch swatch-mark"></span><span data-i18n="mark">Mark (IR on)</span></span>
+                <span class="legend-item"><span class="legend-swatch swatch-space"></span><span data-i18n="space">Space (IR off)</span></span>
+              </div>
+              <span class="mono muted" id="waveRangeMeta">0 – 0 µs</span>
+            </div>
+          </div>
+
+          <div class="panel tools-panel" id="rawToolsPanel">
+            <div class="panel-head">
+              <div class="panel-title" data-i18n="cleanupTitle">Signal cleanup</div>
+              <span class="mono muted" id="cleanupStatus"></span>
+            </div>
+            <div class="tools-row">
+              <button type="button" class="btn btn-primary btn-sm" id="btnAutoClean" data-i18n="autoClean">Auto-clean</button>
+              <button type="button" class="btn btn-quiet btn-sm" id="btnCleanAll" data-i18n="cleanAll">Clean all</button>
+              <button type="button" class="btn btn-primary btn-sm hidden" id="btnConvertParsed" data-i18n="convertParsed">Convert to parsed</button>
+            </div>
+            <details class="more-tools">
+              <summary class="muted" data-i18n="moreTools">More tools</summary>
+              <div class="tools-row tools-row-advanced">
+                <button type="button" class="btn btn-quiet btn-sm" id="btnSingleFrame" data-i18n="singleFrame">Keep 1 frame</button>
+                <button type="button" class="btn btn-quiet btn-sm" id="btnTrimNoise" data-i18n="trimNoise">Trim idle gaps</button>
+                <div class="tool-inline">
+                  <label class="muted" for="glitchThreshold" data-i18n="glitchLabel">Strip marks under</label>
+                  <div class="input-unit">
+                    <input id="glitchThreshold" type="number" min="10" max="400" step="10" value="100" />
+                    <span class="mono muted">µs</span>
+                  </div>
+                  <button type="button" class="btn btn-quiet btn-sm" id="btnStripGlitch" data-i18n="apply">Apply</button>
+                </div>
+                <button type="button" class="btn btn-quiet btn-sm" id="btnCopyPronto" data-i18n="copyPronto">Copy Pronto Hex</button>
+                <button type="button" class="btn btn-quiet btn-sm" id="btnImportPronto" data-i18n="importPronto">Import Pronto</button>
+                <button type="button" class="btn btn-quiet btn-sm" id="btnCopyEsphome" data-i18n="copyEsphome">Copy ESPHome</button>
+                <button type="button" class="btn btn-quiet btn-sm" id="btnCopyArduino" data-i18n="copyArduino">Copy Arduino C++</button>
+                <button type="button" class="btn btn-quiet btn-sm" id="btnCopyBroadlink" data-i18n="copyBroadlink">Copy BroadLink</button>
+                <button type="button" class="btn btn-quiet btn-sm" id="btnMakeMacro" data-i18n="makeMacro">Combine to macro</button>
+              </div>
+            </details>
+          </div>
+
+          <div class="panel editor-panel">
+            <div class="panel-head">
+              <div class="panel-title" data-i18n="fieldsTitle">Signal fields</div>
+              <span class="mono muted" id="sigTypeLabel">type: raw</span>
+            </div>
+
+            <div class="fields-grid" id="parsedFields">
+              <label class="field">
+                <span class="field-label" data-i18n="fieldProtocol">Protocol</span>
+                <input id="fieldProtocol" type="text" class="mono" />
+              </label>
+              <label class="field">
+                <span class="field-label" data-i18n="fieldAddress">Address</span>
+                <input id="fieldAddress" type="text" class="mono" />
+              </label>
+              <label class="field">
+                <span class="field-label" data-i18n="fieldCommand">Command</span>
+                <input id="fieldCommand" type="text" class="mono" />
+              </label>
+            </div>
+
+            <div class="fields-grid" id="rawFields">
+              <label class="field">
+                <span class="field-label" data-i18n="fieldFreq">Frequency (Hz)</span>
+                <input id="fieldFreq" type="number" step="1000" min="10000" max="100000" class="mono" />
+              </label>
+              <label class="field">
+                <span class="field-label" data-i18n="fieldDuty">Duty cycle</span>
+                <input id="fieldDuty" type="number" step="0.01" min="0.1" max="0.9" class="mono" />
+              </label>
+              <label class="field field-wide">
+                <span class="field-label" data-i18n="fieldData">Raw timings (µs)</span>
+                <textarea id="fieldData" rows="4" class="mono" spellcheck="false"></textarea>
+              </label>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div class="help-modal hidden" id="helpModal" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+    <div class="help-card">
+      <div class="help-head">
+        <h2 id="helpTitle" data-i18n="helpTitle">Quick guide</h2>
+        <button type="button" class="btn btn-quiet btn-xs" id="btnCloseHelp" aria-label="Close">×</button>
+      </div>
+      <div class="help-list">
+        <div class="help-item"><strong data-i18n="autoClean">Auto-clean</strong><p data-i18n="helpAuto">Removes short glitches, trims idle noise, and levels out jittery microsecond timings in one click.</p></div>
+        <div class="help-item"><strong data-i18n="cleanAll">Clean all</strong><p data-i18n="helpCleanAll">Runs Auto-clean on every raw button in the file at once.</p></div>
+        <div class="help-item"><strong data-i18n="singleFrame">Keep 1 frame</strong><p data-i18n="helpFrame">Cuts repeated copies of a command down to one clean frame.</p></div>
+        <div class="help-item"><strong data-i18n="copyPronto">Copy Pronto Hex</strong><p data-i18n="helpPronto">Convert signals between .ir and Pronto Hex format.</p></div>
+        <div class="help-item"><strong data-i18n="copyEsphome">Copy ESPHome</strong><p data-i18n="helpEsphome">Copies a ready-to-paste remote_transmitter YAML block with +/- raw timings.</p></div>
+        <div class="help-item"><strong data-i18n="copyArduino">Copy Arduino C++</strong><p data-i18n="helpArduino">Copies a uint16_t raw[] array ready for Arduino IRremote sketches.</p></div>
+        <div class="help-item"><strong data-i18n="copyBroadlink">Copy BroadLink</strong><p data-i18n="helpBroadlink">Encodes the raw signal into a Base64 packet for BroadLink IR blasters.</p></div>
+        <div class="help-item"><strong data-i18n="makeMacro">Combine to macro</strong><p data-i18n="helpMacro">Joins all loaded raw buttons into one sequence with a 150 ms pause between them.</p></div>
+        <div class="help-item"><strong data-i18n="fieldsTitle">Signal fields</strong><p data-i18n="helpFields">Frequency (Hz) is how fast the IR LED blinks (usually 38000 Hz). Duty cycle (0.33) is the fraction of time it stays lit.</p></div>
+      </div>
+    </div>
+  </div>
+  <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>
