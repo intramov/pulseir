@@ -1,3 +1,5 @@
+﻿![PulseIR](assets/banner.jpg)
+
 # PulseIR
 
 Browser-based `.ir` infrared signal inspector, cleaner, and converter. No install, no backend — all files stay locally in your browser.
